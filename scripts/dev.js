@@ -2,15 +2,17 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import rsvpsHandler from './api/rsvps.js';
+import rsvpsHandler from '../api/rsvps.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
 
 try {
-    process.loadEnvFile('.env');
+    process.loadEnvFile(path.join(ROOT, '.env'));
 } catch {
     // .env is optional when environment variables are already provided
 }
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 3000;
 
 const STATIC = new Map([
@@ -45,7 +47,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     try {
-        const data = await fs.readFile(path.join(__dirname, entry.file));
+        const data = await fs.readFile(path.join(ROOT, entry.file));
         res.statusCode = 200;
         res.setHeader('Content-Type', entry.type);
         res.end(data);
